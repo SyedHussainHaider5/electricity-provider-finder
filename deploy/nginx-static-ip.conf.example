@@ -1,0 +1,18 @@
+# Nginx config for API when using only your server's static IP (no domain).
+# Copy to /etc/nginx/sites-available/epf-api and enable (see DEPLOYMENT.md).
+# Then you can use:  http://YOUR_STATIC_IP/health   and   http://YOUR_STATIC_IP/providers/93457
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    # Accept requests by IP (no server_name needed, or use your IP explicitly)
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

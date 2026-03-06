@@ -1,0 +1,20 @@
+# Nginx reverse proxy for Electricity Provider Finder API
+# Install: copy to /etc/nginx/sites-available/epf-api and symlink from sites-enabled
+#          sudo ln -s /etc/nginx/sites-available/epf-api /etc/nginx/sites-enabled/
+#          sudo nginx -t && sudo systemctl reload nginx
+#
+# Replace YOUR_DOMAIN_OR_IP with your server's domain (e.g. api.example.com) or IP.
+# For HTTPS with Let's Encrypt: sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx -d YOUR_DOMAIN_OR_IP
+
+server {
+    listen 80;
+    server_name YOUR_DOMAIN_OR_IP;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

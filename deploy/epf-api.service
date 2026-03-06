@@ -1,0 +1,25 @@
+# Systemd unit for Electricity Provider Finder API
+# Install: sudo cp deploy/epf-api.service /etc/systemd/system/
+#         sudo systemctl daemon-reload
+#         sudo systemctl enable epf-api
+#         sudo systemctl start epf-api
+#
+# Edit the paths and user below to match your server.
+
+[Unit]
+Description=Electricity Provider Finder API (FastAPI)
+After=network.target postgresql.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/epf
+EnvironmentFile=/opt/epf/.env
+ExecStart=/opt/epf/venv/bin/gunicorn app.main:app -w 2 -k uvicorn.workers.UvicornWorker -b 127.0.0.1:8000
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
